@@ -223,7 +223,7 @@
 
   <div class="page-wrapper">
     <main class="container">
-      <!-- Updated Profile Photo -->
+      <!-- Profile Photo (Google Drive) -->
       <div class="avatar-wrapper">
         <img
           src="https://lh3.googleusercontent.com/d/1RScVtiV4GKhSBswEMsVquJBSJus7C2WE"
@@ -243,6 +243,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="btn-primary"
+        data-cta="top_join"
       >
         Join Free Telegram Channel &rarr;
       </a>
@@ -261,6 +262,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="btn-primary"
+        data-cta="middle_join"
       >
         Join Free Telegram Channel &rarr;
       </a>
@@ -289,6 +291,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="btn-dark"
+        data-cta="bottom_join"
       >
         Join Now &mdash; It's Free
       </a>
@@ -308,6 +311,54 @@
       </a>
     </p>
   </footer>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var utmSource = params.get('utm_source') || '';
+      var utmCampaign = params.get('utm_campaign') || '';
+      var eventId = 'tg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+
+      var ctaLinks = document.querySelectorAll('a[data-cta]');
+      ctaLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          var ctaName = link.getAttribute('data-cta') || 'telegram_cta';
+
+          if (typeof window.fbq === 'function') {
+            window.fbq('track', 'Lead', {
+              content_name: 'Telegram Join - Salman Memon',
+              cta_position: ctaName,
+              utm_source: utmSource,
+              utm_campaign: utmCampaign
+            }, { eventID: eventId });
+          }
+
+          if (typeof window.gtag === 'function') {
+            window.gtag('event', 'telegram_click', {
+              cta_position: ctaName,
+              destination_url: link.href
+            });
+          }
+
+          // Optional local debug / beacon hook (replace endpoint if you have a server logger)
+          if (navigator.sendBeacon) {
+            try {
+              var payload = JSON.stringify({
+                event: 'telegram_click',
+                event_id: eventId,
+                cta: ctaName,
+                url: link.href,
+                page: window.location.href,
+                ts: new Date().toISOString()
+              });
+              // navigator.sendBeacon('/track', payload);
+              void payload;
+            } catch (e) {}
+          }
+        }, { passive: true });
+      });
+    })();
+  </script>
 
 </body>
 </html>
